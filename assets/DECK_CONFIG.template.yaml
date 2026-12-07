@@ -1,0 +1,35 @@
+# DECK_CONFIG — one per deck project. The agent fills this at triage (SKILL.md Step 0)
+# and obeys it for the whole project. Change it here, not slide-by-slide.
+title: "<Presentation Title>"
+user_profile: ""                   # path/slug of THIS user's USER_PROFILE.yaml (references/15) — never another user's
+branding_profile: ""               # which of the user's branding sub-profiles this deck uses
+audience: mixed            # expert | mixed | general
+minutes: 15
+venue: ""                  # conference / seminar / defence / lecture
+field_profile: physics-math        # physics-math | cs-eng | bio-med | chem-materials | econ-soc | humanities | thermo-computing
+secondary_profile: ""              # e.g. cs-eng for thermo-computing
+palette: royal                     # royal | plum | forest | coral | institution  (v1.8 white palettes, references/06)
+engine: xelatex                    # xelatex | lualatex | pdflatex
+branding:
+  institution: ""
+  mandated_template: ""            # path, or empty = none
+  logo: ""                         # path as supplied, never generated
+bibliography:
+  style: numeric                   # numeric | authoryear | field-default (see references/11)
+  file: refs.bib
+deliverables:
+  pdf: true
+  source_zip: true
+  notes_pdf: true
+  handout_pdf: false
+exemplar:
+  deck: ""                         # path/link to admired deck, or empty
+  analysis: ""                     # path to EXEMPLAR_ANALYSIS.md once done
+code:
+  needed: false
+  engine: minted                   # minted | listings | none
+media:
+  video: false
+  animation: false                 # if true, poster-frame + separate file pattern (references/14)
+speaker_notes: true
+handout_paper: a4                  # a4 | letter (US institutions)

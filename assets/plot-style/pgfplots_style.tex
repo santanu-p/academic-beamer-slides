@@ -1,0 +1,15 @@
+% pgfplots style for academic Beamer decks — \input after palette is defined.
+% See references/03-plots-and-figures.md. Requires Primary/Accent/Alert/Muted/Ink.
+\pgfplotsset{
+  acadplot/.style={
+    width=0.92\textwidth, height=0.62\textheight,
+    axis lines=left,
+    xlabel style={font=\small}, ylabel style={font=\small},
+    tick label style={font=\footnotesize},
+    label style={font=\small},
+    legend style={draw=none, fill=none, font=\footnotesize},
+    grid=major, major grid style={draw=Muted!35, line width=0.4pt},
+    cycle list={{Primary,mark=*},{Accent,mark=square*},{Alert,mark=triangle*}},
+    every axis plot/.append style={thick},
+  }
+}

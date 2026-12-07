@@ -1,0 +1,365 @@
+% Academic Beamer template — academic-beamer-slides skill
+% Palette: one of the four approved WHITE-background palettes (v1.8) — set
+% \acadpalette below to royal | plum | forest | coral. All colours derive
+% from that one choice; never hard-code hexes in slides.
+% Engine: xelatex (recommended) or lualatex/pdflatex. Compile twice.
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ---------- Packages ----------
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,array,colortbl}
+\usepackage{calc} % for the footline progress bar \ratio
+\usepackage{siunitx}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+\usepackage{ragged2e}
+\usepackage{microtype}
+% pdflatex + non-scalable fonts: font expansion is fatal ("auto expansion
+% is only possible with scalable fonts") — hit by 3 benchmark runs. Off by
+% default; re-enable only with a fully scalable font setup.
+\microtypesetup{expansion=false}
+\usepackage{hyperref}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds,shapes.geometric}
+\sisetup{detect-all,group-separator={,}}
+
+% Fonts (XeLaTeX): uncomment if Fira Sans is installed
+% \usepackage{fontspec}
+% \setsansfont{Fira Sans}
+% \usefonttheme{professionalfonts}
+
+% ---------- Palette: the four approved white-background palettes (v1.8) ----------
+% User-approved 2026-12-04 after rendered comparison. White background;
+% colour is carried by titles, rules, numbers, bands and boxes.
+\def\acadpalette{royal} % royal | plum | forest | coral
+\ifdefstring{\acadpalette}{royal}{%
+  \definecolor{Primary}{HTML}{1D4ED8}\definecolor{Accent}{HTML}{F59E0B}}{}
+\ifdefstring{\acadpalette}{plum}{%
+  \definecolor{Primary}{HTML}{6D28D9}\definecolor{Accent}{HTML}{EAB308}}{}
+\ifdefstring{\acadpalette}{forest}{%
+  \definecolor{Primary}{HTML}{166534}\definecolor{Accent}{HTML}{EA580C}}{}
+\ifdefstring{\acadpalette}{coral}{%
+  \definecolor{Primary}{HTML}{0E7C7B}\definecolor{Accent}{HTML}{FF5A5F}}{}
+\definecolor{Alert}{HTML}{C81E1E}
+\definecolor{Muted}{HTML}{6E7280}
+\definecolor{Ink}{HTML}{181A1F}
+\definecolor{Paper}{HTML}{FFFFFF}
+\colorlet{BoxFill}{Primary!6}
+
+% ---------- Theme ----------
+\beamertemplatenavigationsymbolsempty
+\setbeamercolor{background canvas}{bg=Paper}
+\setbeamercolor{normal text}{fg=Ink,bg=Paper}
+\setbeamercolor{frametitle}{fg=Primary}
+\setbeamercolor{title}{fg=Primary}
+\setbeamercolor{itemize item}{fg=Primary}
+\setbeamercolor{itemize subitem}{fg=Muted}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{itemize item}{\small\raisebox{0.2ex}{\textcolor{Accent}{$\bullet$}}}
+% NOTE (v1.22): math \bullet, not \textbullet — \textbullet and \S are TS1
+% glyphs that fall back to Type 3 bitmap fonts in some TeX installs
+% (found by the iteration-6 benchmark; render_check.py rejects Type 3).
+\setlength{\parskip}{0.4em}
+% Body text stays ragged-right by default in this theme (do not justify slides).
+
+\setbeamertemplate{frametitle}{%
+  \vspace{0.5em}%
+  {\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par}%
+  \vspace{0.15em}{\color{Accent}\rule{2.2cm}{1.2pt}}\vspace{0.3em}%
+}
+\setbeamertemplate{footline}{%
+  % Progress bar: Accent line whose width tracks frame position (v1.6).
+  % (\dimexpr integer arithmetic — calc's \ratio chokes on frame numbers.)
+  {\color{Accent}\rule{\dimexpr\paperwidth*\insertframenumber/\inserttotalframenumber\relax}{1.1pt}}\par%
+  \leavevmode\hbox{%
+  \begin{beamercolorbox}[wd=.72\paperwidth,ht=2.6ex,dp=1ex,leftskip=1.2em]{author in head/foot}%
+    \color{Muted}\footnotesize\insertshorttitle%
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.28\paperwidth,ht=2.6ex,dp=1ex,rightskip=1.2em plus1fil]{date in head/foot}%
+    \hfill\color{Muted}\footnotesize\insertframenumber{} / \inserttotalframenumber%
+  \end{beamercolorbox}}%
+}
+
+% Title slide: WHITE (v1.8) — Primary top band, Accent bottom band,
+% kicker in Accent, title in Primary. Bands are full-width page-edge strips
+% (safe); the title text itself stays in the flow, never overlaid.
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[Primary] (current page.north west) rectangle ([yshift=-0.16cm]current page.north east);
+    \fill[Accent] (current page.south west) rectangle ([yshift=0.16cm]current page.south east);
+  \end{tikzpicture}%
+  \vspace{1.5cm}%
+  {\color{Primary}\small\bfseries\insertsubtitle\par}\vspace{0.6em}%
+  {\color{Primary}\huge\bfseries\inserttitle\par}\vspace{0.9em}%
+  {\color{Ink}\insertauthor\par\vspace{0.3em}\small\color{Muted}\insertinstitute\par\vspace{0.2em}\insertdate\par}%
+}
+
+% ---------- Callout boxes v1.10 (see references/05) ----------
+% Each box has a DISTINCT visual treatment, not just a recoloured frame:
+% keybox = Primary title BAND; resultbox = Accent RAIL on tint;
+% warnbox = Alert title BAND on pale alert tint; definitionbox = Primary
+% rail, no tint; questionbox = Accent CHIP title overlapping the border;
+% eqbox = white CARD with soft shadow. Max 2 boxes per slide, and vary the
+% treatment — two banded boxes on one slide is noise.
+\newtcolorbox{keybox}[1][]{enhanced,breakable=false,colback=Primary!5,colframe=Primary,
+  colbacktitle=Primary,fonttitle=\bfseries,coltitle=white,boxrule=0.8pt,arc=2mm,
+  left=3mm,right=3mm,top=2mm,bottom=2mm,#1}
+\newtcolorbox{definitionbox}[1][]{enhanced,colback=white,colframe=Primary,boxrule=0pt,
+  borderline west={3pt}{0pt}{Primary},arc=0mm,fontupper=\small,
+  left=3mm,right=3mm,top=2mm,bottom=2mm,#1}
+\newtcolorbox{resultbox}[1][]{enhanced,colback=Accent!8,colframe=Accent,boxrule=0pt,
+  borderline west={3pt}{0pt}{Accent},arc=2mm,fonttitle=\bfseries,coltitle=Ink,
+  left=3mm,right=3mm,top=2mm,bottom=2mm,#1}
+\newtcolorbox{warnbox}[1][]{enhanced,colback=Alert!6,colframe=Alert,
+  colbacktitle=Alert,fonttitle=\bfseries,coltitle=white,boxrule=0.8pt,arc=2mm,
+  left=3mm,right=3mm,top=2mm,bottom=2mm,#1}
+\newtcolorbox{questionbox}[1][]{enhanced,colback=white,colframe=Muted,boxrule=0.7pt,
+  arc=2mm,attach boxed title to top left={xshift=3mm,yshift=-2mm},
+  boxed title style={colback=Accent,colframe=Accent,arc=3mm,boxrule=0pt},
+  fonttitle=\bfseries\small,coltitle=Ink,
+  left=3mm,right=3mm,top=3mm,bottom=2mm,#1}
+\newtcolorbox{eqbox}[1][]{enhanced,colback=white,colframe=Primary!35,boxrule=0.7pt,
+  arc=2mm,shadow={0.7mm}{-0.7mm}{0mm}{black!28},
+  left=4mm,right=4mm,top=2.5mm,bottom=2.5mm,#1}
+
+% ---------- Mathematical areas (v1.13) ----------
+% Equations deserve a mathematical treatment, not a generic callout card.
+% eqplate: graph-paper grid interior (like a notebook page), thin frame,
+% and an Accent number chip at the top-right — pass the number as the
+% optional argument: \begin{eqplate}[(1)] ... \end{eqplate}
+% v1.18 robustness: the chip test uses plain-TeX \ifx against \empty —
+% the earlier \ifdefempty (etoolbox) form errored inside some frame
+% contexts (iteration-5 build). Do not "modernise" this back.
+\newtcolorbox{eqplate}[1][]{enhanced,colback=white,colframe=Primary!45,
+  boxrule=0.7pt,arc=1.5mm,left=4mm,right=4mm,top=3mm,bottom=3mm,
+  code={\def\eqplatenum{#1}},
+  underlay={\begin{tcbclipinterior}
+    \draw[step=4mm,Primary!9,line width=0.3pt] (interior.south west) grid (interior.north east);
+  \end{tcbclipinterior}},
+  overlay={\ifx\eqplatenum\empty\else\node[anchor=north east,fill=Accent,text=white,
+    font=\bfseries\small,rounded corners=2pt,inner sep=3.5pt]
+    at ([xshift=-2.5mm,yshift=-2.5mm]frame.north east) {\eqplatenum};\fi}}
+% theorembox: textbook theorem style — sharp corners, Primary frame, pale
+% tint, italic body. Write the header inline, bold roman:
+% \textbf{Theorem 1.} \textit{...} (fontupper italicises text; math is
+% unaffected in practice since math fonts are already italic for letters.)
+\newtcolorbox{theorembox}[1][]{enhanced,colback=Primary!3,colframe=Primary,
+  boxrule=0.8pt,arc=0mm,borderline north={2.5pt}{0pt}{Accent},
+  fontupper=\itshape,left=3mm,right=3mm,top=2mm,bottom=2mm,#1}
+
+% ---------- Fact strip (v1.12) ----------
+% Quiet supporting numbers UNDER a slide's main content: a pale tint band
+% holding 2-4 small stats (number \large bold Primary over a one-line
+% label). NOT a headline — big display stats belong only on stat-beat
+% slides (\bigstat). A row of huge numbers with paragraph labels under
+% ordinary content looks inflated and reads as filler.
+\newtcolorbox{factstrip}[1][]{enhanced,colback=Primary!5,colframe=Primary!5,
+  boxrule=0pt,arc=2mm,left=3mm,right=3mm,top=2.5mm,bottom=2.5mm,#1}
+\newcommand{\factitem}[2]{{\color{Primary}\large\bfseries #1}\\[0.15em]{\small #2}}
+
+% ---------- Visual beats (v1.6): dividers + big stats ----------
+% Section divider (v1.8 white system): Paper background, huge Primary
+% number, Ink title, Accent rule. One per section — a visual beat at
+% least every 4 content slides.
+% ---------- Semantic emphasis (v1.17) ----------
+% Meaning first, colour second — identical in text and TikZ, mapped onto
+% the active palette so they survive palette switches. \pos = our result /
+% favourable (Primary, passes contrast as text); \con = limitation /
+% unfavourable (Alert, passes); \HL = highlight (Accent wash BEHIND Ink
+% text — Accent itself never carries text, references/18).
+\newcommand{\pos}[1]{{\color{Primary}\bfseries #1}}
+\newcommand{\con}[1]{{\color{Alert}\bfseries #1}}
+\newcommand{\HL}[1]{\colorbox{Accent!35}{#1}}
+
+\newcommand{\dividerframe}[3]{%
+  \begin{frame}[plain]
+    \vspace{2.2cm}%
+    {\color{Primary}\fontsize{40}{44}\selectfont\bfseries #1\par}\vspace{0.3em}%
+    {\color{Ink}\LARGE\bfseries #2\par}\vspace{0.35em}%
+    {\color{Accent}\rule{2.4cm}{1.6pt}\par}\vspace{0.5em}%
+    {\color{Muted}\normalsize #3\par}%
+    \note{Divider: breathe, recap the story so far in one sentence, preview this section.}
+  \end{frame}}
+% Big statistic: huge number + small muted label. Use in a row of 2-3.
+\newcommand{\bigstat}[2]{%
+  \begin{minipage}[t]{0.31\textwidth}\centering
+    {\color{Primary}\fontsize{29}{33}\selectfont\bfseries #1\par}\vspace{0.25em}%
+    {\color{Muted}\small #2\par}%
+  \end{minipage}}
+
+% ---------- TikZ styles ----------
+\tikzset{
+  acadbox/.style={draw=Primary,fill=BoxFill,rounded corners=2mm,align=center,
+    text width=2.6cm,minimum height=1.0cm,font=\small},
+  acadresult/.style={draw=Accent,fill=Accent!18,rounded corners=2mm,align=center,
+    text width=2.6cm,minimum height=1.0cm,font=\small\bfseries},
+  acadarrow/.style={-{Stealth[length=2.5mm]},thick,color=Primary},
+  acadlabel/.style={font=\footnotesize,color=Muted,align=center},
+}
+
+% ---------- Metadata: EDIT ----------
+\title[Short Title]{Full Presentation Title:\\ A Precise, Informative Subtitle}
+\subtitle{Conference / Seminar Name}
+\author[Author]{First Author\inst{1} \and Second Author\inst{2}}
+\institute{\inst{1} Department, University \and \inst{2} Institute}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]\titlepage\end{frame}
+
+% --- Introduction: funnel + mystery box (see references/02) ---
+\begin{frame}{The field matters — and one question is still open}
+  % One idea. Background only as far as the question requires.
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{itemize}
+        \item Context in one line, with a real number [S01]
+        \item What is already known [S02]
+        \item What breaks / remains unexplained [S03]
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{questionbox}[title=Our question]
+        One precise sentence the rest of the talk answers.
+      \end{questionbox}
+    \end{column}
+  \end{columns}
+  \note{Say: why this question, why now. Transition: how we attack it. Time: 60s.}
+\end{frame}
+
+% --- Section divider (visual beat, see references/06 pattern library) ---
+\dividerframe{01}{Methods}{How we isolate the effect — design before data.}
+
+% --- Methods schematic ---
+\begin{frame}{Our approach isolates the effect in three steps}
+  \centering
+  \begin{tikzpicture}[node distance=1.1cm]
+    \node[acadbox] (a) {Prepare\\ sample};
+    \node[acadbox,right=of a] (b) {Apply\\ treatment};
+    \node[acadbox,right=of b] (c) {Measure\\ response};
+    \node[acadresult,right=of c] (d) {Compare\\ to model};
+    \draw[acadarrow] (a) -- (b); \draw[acadarrow] (b) -- (c); \draw[acadarrow] (c) -- (d);
+  \end{tikzpicture}
+  \vspace{0.6em}
+  \begin{keybox}[title=Key idea]
+    One line: why this design can answer the question.
+  \end{keybox}
+  \note{Say: principle of the method, main assumption. Likely Q: why not method X? Time: 75s.}
+\end{frame}
+
+% --- Equation spotlight (expert/mixed decks) ---
+\begin{frame}{One equation governs the behaviour we test}
+  \begin{eqbox}
+    \[ E = mc^{2} \qquad\text{(replace with the real governing equation)} \]
+    \small\textbf{In words:} one-line plain-language gloss. Every symbol defined here or in a notation box.
+  \end{eqbox}
+  \begin{itemize}
+    \item Assumption 1 — and where it can fail
+    \item Prediction this equation makes for our experiment
+  \end{itemize}
+  \note{Say: regime of validity, limiting case. Derivation: Appendix. Time: 75s.}
+\end{frame}
+
+% --- Hero figure slide ---
+\begin{frame}{Headline result stated as an assertion}
+  % Hero figure: at least 0.9\textwidth wide and ~55-65% of the frame height.
+  % \includegraphics[width=0.92\textwidth]{figures/main-result.pdf}
+  \fbox{\parbox{0.92\textwidth}{\centering\vspace{1.9cm} Replace with a re-plotted vector figure (PDF) — see references/03.\vspace{1.9cm}}}
+  \vspace{0.4em}
+  \begin{resultbox}[title=Takeaway]
+    What the figure proves, in one sentence, with the key number.
+  \end{resultbox}
+  \note{Say: how to read the axes, then the finding. Time: 90s.}
+\end{frame}
+
+% --- Comparison drawn as a figure (v1.14 pattern; replaces the old
+% floating-bigstat demo, which the anti-slop rules ban) ---
+\begin{frame}{Ours is faster at the same accuracy — the comparison, drawn}
+  % Scale-ladder component (references/05): bars on a shared log axis,
+  % whiskers for the uncertainties, values at the bar ends, conditions in
+  % the fact strip below. Compute positions from the values (log10).
+  \vspace{0.4em}
+  \begin{tikzpicture}[x=3.6cm,y=1cm]
+    \node[anchor=west,font=\small] at (0,3.02) {Ours};
+    \fill[Primary] (0,2.42) rectangle (0.93,2.86);
+    \node[anchor=west,font=\bfseries,text=Primary] at (1.04,2.64) {8.5 $\pm$ 0.6};
+    \node[anchor=west,font=\small] at (0,1.78) {Baseline};
+    \fill[Muted] (0,1.18) rectangle (1.63,1.62);
+    \node[anchor=west,font=\bfseries] at (1.74,1.40) {43 $\pm$ 4};
+    \draw[Muted,line width=0.6pt] (0,0.78) -- (2.2,0.78);
+    \foreach \x/\lab in {0/1,1/10,2/100}{
+      \draw[Muted] (\x,0.78) -- (\x,0.68);
+      \node[below=1pt,font=\footnotesize,text=Muted] at (\x,0.68) {\lab};}
+    \node[below=13pt,font=\footnotesize,text=Muted] at (1.1,0.68) {runtime (units, log scale)};
+  \end{tikzpicture}
+  \vspace{0.6em}
+  \begin{factstrip}
+    \begin{columns}[T]
+      \begin{column}{0.47\textwidth}\centering
+        \factitem{84.6\% vs 71.2\%}{accuracy, ours vs baseline}
+      \end{column}
+      \begin{column}{0.47\textwidth}\centering
+        \factitem{$n = 5$}{repeats; whiskers are $\pm$1 s.d.}
+      \end{column}
+    \end{columns}
+  \end{factstrip}
+  \note{Say: same accuracy, one-fifth the runtime. Time: 45s.}
+\end{frame}
+
+% --- Table slide: shell designed first (see references/04) ---
+\begin{frame}{Comparison table title is also an assertion}
+  % Purpose: compare methods so the audience sees the trade-off | Highlight: row 2 | Source: S04
+  \centering
+  % NOTE: plain r columns here — siunitx S columns can break inside beamer
+  % frames (frame body scanning chokes on the [table-format=...] brackets).
+  % If you need S columns, put the table in a separate file and \input it,
+  % or make the frame [fragile]. See references/04.
+  \begin{tabular}{@{}l r r l@{}}
+    \toprule
+    {Method} & {Score (\%)} & {Time (s)} & {Note} \\
+    \midrule
+    Baseline  & 71.2 & 3.4 & standard \\
+    \rowcolor{Accent!18} Ours & 84.6 & 2.1 & best on both \\
+    Prior art & 79.0 & 5.8 & slower \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.5em}
+  \begin{resultbox}[title=Takeaway]
+    The one conclusion to draw from this table.
+  \end{resultbox}
+  \note{Say: the trade-off, not every cell. Time: 60s.}
+\end{frame}
+
+% --- Conclusions: answer the opening question, same wording ---
+\begin{frame}{Conclusions: the question, answered}
+  \begin{enumerate}
+    \item Answer 1, with the headline number.
+    \item Answer 2, with its caveat.
+    \item Outlook: the next question this opens.
+  \end{enumerate}
+  \vspace{0.4em}
+  \begin{keybox}[title=Thank you]
+    Acknowledgements: collaborators, funding, facilities. Contact / paper link.
+  \end{keybox}
+  \note{Say: stop on time. Invite questions. Time: 60s.}
+\end{frame}
+
+\begin{frame}{References}
+  \footnotesize
+  % Short-form citations also appear on the slides where claims are made.
+  % Use BibLaTeX with refs.bib in real decks.
+  % Wrap leading [S01]-style labels in braces — a bare [ at a line start in a
+  % frame body breaks beamer's frame scanning ("Missing number ... S").
+  {[S01]} Author, A. et al. Title of the foundational paper. \textit{Journal} \textbf{12}, 1--10 (2024).\\
+  {[S02]} Author, B. Title. \textit{Journal} \textbf{8}, 20--31 (2023).
+\end{frame}
+
+\appendix
+\begin{frame}{Appendix: derivation / robustness}
+  Full derivation, extra plots, and checks live here — never in the main flow.
+\end{frame}
+
+\end{document}

@@ -1,0 +1,11 @@
+% branding.tex — \input AFTER the palette block in main.tex to apply institution branding.
+% Fill hexes from BRANDING.md (brand guide values, not screenshots).
+% \definecolor{Primary}{HTML}{0F2A44}   % <- institution main colour replaces this line's value
+% Logo: title slide only + dividers by default (see references/10). Path as supplied.
+\newcommand{\instlogo}{\includegraphics[height=0.9cm]{assets/branding/logo.pdf}}
+% Usage on a custom title slide: place with TikZ overlay, keep clear space around it:
+% \begin{tikzpicture}[remember picture,overlay]
+%   \node[anchor=north east,xshift=-1.2cm,yshift=-0.8cm] at (current page.north east) {\instlogo};
+% \end{tikzpicture}
+% Footline short name (exact spelling from BRANDING.md):
+% \author[Short Name]{...}  and set \insertshorttitle / institute strings in main.tex.

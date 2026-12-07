@@ -1,0 +1,37 @@
+# USER_PROFILE — one per user (per user x institution if needed). See references/15.
+# Stored with THIS user's workspace/profiles/<user-slug>/ — never in the shared
+# skill folder, never reused for a different user.
+user:
+  slug: ""                    # e.g. jane-smith
+  display_name: ""            # as it should appear on title slides
+  role: ""                    # PhD student | professor | researcher | ...
+field_profile: ""             # see references/09 (physics-math, cs-eng, ...)
+secondary_profile: ""
+institutions:
+  - slug: ""                  # a user may have several; pick one per deck
+    name_long: ""
+    name_short: ""
+    branding_dir: ""          # profiles/<user>/branding/<institution-slug>/
+    mandated_template: ""
+bibliography:
+  style: ""                   # numeric | authoryear | venue-specific (empty = field default)
+  house_file: ""              # user's .bst/.cbx if any
+deliverables_default:
+  pdf: true
+  source_zip: true
+  notes_pdf: true
+  handout_pdf: false
+exemplars: []                 # paths to this user's EXEMPLAR_ANALYSIS.md files
+code:
+  needed: false
+  engine: ""                  # minted | listings (empty = decide per deck)
+media:
+  video: false
+  animation: false
+practical:
+  language: en
+  paper: a4                   # a4 | letter
+  toolchain: ""               # local TeX Live | Overleaf | unknown
+  fonts_available: []         # e.g. Fira Sans, Inter — empty = skill defaults
+  accessibility: ""           # e.g. dyslexia-friendly spacing, high contrast only
+notes: ""                     # anything else this user always wants

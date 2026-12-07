@@ -1,0 +1,24 @@
+% code-slides.tex — snippets for references/14. Choose ONE engine per deck.
+% --- Option A: minted (needs: xelatex -shell-escape, pygments installed) ---
+% \usepackage[newfloat]{minted}
+% \setminted{fontsize=\footnotesize, breaklines=true, frame=single, framesep=2mm}
+%
+% \begin{frame}[fragile]{The sampler updates one variable at a time}
+%   \begin{minted}[highlightlines={3}]{python}
+%   def step(state, beta):
+%       for i in range(state.n):            # sweep all variables
+%           state[i] = sample_conditional(i, beta)  # <- the load-bearing line
+%       return state
+%   \end{minted}
+%   \small Output/effect goes here — code never appears without its consequence.
+% \end{frame}
+%
+% --- Option B: listings (no shell escape) ---
+% \usepackage{listings}
+% \lstset{basicstyle=\ttfamily\footnotesize, breaklines=true,
+%         backgroundcolor=\color{BoxFill}, frame=single, rulecolor=\color{Primary},
+%         numbers=none, showstringspaces=false}
+%
+% --- Pseudocode (mixed audiences / methods talks) ---
+% \usepackage[ruled,linesnumbered]{algorithm2e}
+% Use an algorithm float inside a [fragile]-free frame; keep it <=12 lines.
