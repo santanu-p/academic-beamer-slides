@@ -1,5 +1,21 @@
 # Academic Beamer Slides
 
+[![GitHub stars](https://img.shields.io/github/stars/santanu-p/academic-beamer-slides?style=flat-square&logo=github)](https://github.com/santanu-p/academic-beamer-slides/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/santanu-p/academic-beamer-slides?style=flat-square&logo=github)](https://github.com/santanu-p/academic-beamer-slides/fork)
+[![GitHub watchers](https://img.shields.io/github/watchers/santanu-p/academic-beamer-slides?style=flat-square&logo=github)](https://github.com/santanu-p/academic-beamer-slides/watchers)
+[![GitHub issues](https://img.shields.io/github/issues/santanu-p/academic-beamer-slides?style=flat-square&logo=github)](https://github.com/santanu-p/academic-beamer-slides/issues)
+[![License](https://img.shields.io/github/license/santanu-p/academic-beamer-slides?style=flat-square)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/santanu-p/academic-beamer-slides?style=flat-square&logo=git)](https://github.com/santanu-p/academic-beamer-slides/commits/main)
+[![Contributors](https://img.shields.io/github/contributors/santanu-p/academic-beamer-slides?style=flat-square)](https://github.com/santanu-p/academic-beamer-slides/graphs/contributors)
+[![Languages](https://img.shields.io/github/languages/count/santanu-p/academic-beamer-slides?style=flat-square)](https://github.com/santanu-p/academic-beamer-slides)
+[![Top language](https://img.shields.io/github/languages/top/santanu-p/academic-beamer-slides?style=flat-square)](https://github.com/santanu-p/academic-beamer-slides)
+[![Repository size](https://img.shields.io/github/repo-size/santanu-p/academic-beamer-slides?style=flat-square)](https://github.com/santanu-p/academic-beamer-slides)
+[![Skill version](https://img.shields.io/badge/skill_version-1.22.0-blue?style=flat-square)](CHANGELOG.md)
+[![Agent Skills](https://img.shields.io/badge/Agent_Skills-compatible-6f42c1?style=flat-square)](https://agentskills.io/specification)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](#requirements)
+[![LaTeX](https://img.shields.io/badge/LaTeX-Beamer-008080?style=flat-square)](#requirements)
+[![skills.sh](https://skills.sh/b/santanu-p/academic-beamer-slides)](https://skills.sh/santanu-p/academic-beamer-slides)
+
 **An Agent Skill that teaches AI coding agents to make genuinely good academic presentations - LaTeX Beamer decks with real structure, honest numbers, and a design system instead of a stock theme.**
 
 Works with Claude Code, Codex, Gemini CLI, Copilot/VS Code, and any other client that supports the Agent Skills specification.
