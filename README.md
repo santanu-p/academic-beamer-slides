@@ -8,7 +8,7 @@ Works with Claude Code, Codex, Gemini CLI, Copilot/VS Code, and any other client
 
 ## Why this exists
 
-Ask an AI agent for seminar slides and you typically get the Madrid theme, topic-label titles ("Introduction", "Results"), bullet walls, a plot pasted at whatever size came out, and - worst of all - numbers that almost match the paper. This skill is the corrective: a complete working methodfor  academic decks, distilled from presentation pedagogy (the Northwestern CLIMB scientific-talk series), typesetting practice, and hard lessons from benchmarking agent output against human review.
+Ask an AI agent for seminar slides and you typically get the Madrid theme, topic-label titles ("Introduction", "Results"), bullet walls, a plot pasted at whatever size came out, and - worst of all - numbers that almost match the paper. This skill is the corrective: a complete working method for academic decks, distilled from presentation pedagogy (the Northwestern CLIMB scientific-talk series), typesetting practice, and hard lessons from benchmarking agent output against human review.
 
 It is deliberately **not** a corporate deck skill. It is for conference talks, seminars, thesis defences, journal clubs, lectures, and lab meetings - audiences of professors, researchers, and students.
 
@@ -47,16 +47,16 @@ This is a standard Agent Skills package: a folder containing `SKILL.md`. Copy or
 
 ```bash
 # Claude Code (personal)
-git clone <this-repo> ~/.claude/skills/academic-beamer-slides
+git clone https://github.com/santanu-p/academic-beamer-slides.git ~/.claude/skills/academic-beamer-slides
 
 # Claude Code (per-project)
-git clone <this-repo> .claude/skills/academic-beamer-slides
+git clone https://github.com/santanu-p/academic-beamer-slides.git .claude/skills/academic-beamer-slides
 ```
 
 Other Agent Skills clients (Codex, Gemini CLI, Copilot/VS Code, …) load skills from their own skills directories - place the folder there, unchanged; the format is client-agnostic per the specification. Or download the release zip and unzip it into the skills directory. Where the skills CLI is available, one-line installs work too:
 
 ```bash
-npx skills add <owner>/academic-beamer-slides
+npx skills add santanu-p/academic-beamer-slides
 ```
 
 Not on an Agent Skills client? `clients/` ships compact shims of the same method for AGENTS.md-based agents, GitHub Copilot, and Cursor.
