@@ -1,0 +1,127 @@
+name: Release on version change
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - SKILL.md
+      - CHANGELOG.md
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Validate version and detect version bump
+        id: version
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+
+          current_version="$(sed -n 's/^  version: "\(.*\)"$/\1/p' SKILL.md)"
+          changelog_version="$(sed -n 's/^## \[\([^]]*\)\].*/\1/p' CHANGELOG.md | head -n 1)"
+
+          if [[ ! "$current_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::SKILL.md must contain a numeric MAJOR.MINOR.PATCH version."
+            exit 1
+          fi
+
+          if [[ "$current_version" != "$changelog_version" ]]; then
+            echo "::error::SKILL.md version ($current_version) must match the newest CHANGELOG.md entry ($changelog_version)."
+            exit 1
+          fi
+
+          if [[ "$BEFORE" =~ ^0+$ ]]; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "No previous main-branch commit to compare; skipping release."
+            exit 0
+          fi
+
+          previous_version="$(git show "$BEFORE:SKILL.md" | sed -n 's/^  version: "\(.*\)"$/\1/p')"
+          if [[ ! "$previous_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Could not read the previous version from SKILL.md at $BEFORE."
+            exit 1
+          fi
+
+          if [[ "$current_version" == "$previous_version" ]]; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "Version unchanged; skipping release."
+            exit 0
+          fi
+
+          python3 - "$previous_version" "$current_version" <<'PY'
+          import sys
+
+          previous = tuple(map(int, sys.argv[1].split(".")))
+          current = tuple(map(int, sys.argv[2].split(".")))
+          if current <= previous:
+              raise SystemExit(
+                  f"Version must increase: previous {sys.argv[1]}, current {sys.argv[2]}"
+              )
+          PY
+
+          echo "version=$current_version" >> "$GITHUB_OUTPUT"
+          echo "release=true" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub release
+        if: steps.version.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          tag="v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            existing_commit="$(git rev-list -n 1 "$tag")"
+            if [[ "$existing_commit" != "$GITHUB_SHA" ]]; then
+              echo "::error::Release $tag already exists for a different commit."
+              exit 1
+            fi
+            echo "Release $tag already exists for this commit."
+            exit 0
+          fi
+
+          python3 - "$VERSION" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          version = sys.argv[1]
+          changelog = Path("CHANGELOG.md").read_text(encoding="utf-8")
+          match = re.search(
+              rf"(?ms)^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|\Z)",
+              changelog,
+          )
+          if not match or not match.group(1).strip():
+              raise SystemExit(f"No release notes found for version {version}")
+          Path("release-notes.md").write_text(match.group(1).strip() + "\n", encoding="utf-8")
+          PY
+
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            existing_commit="$(git rev-list -n 1 "$tag")"
+            if [[ "$existing_commit" != "$GITHUB_SHA" ]]; then
+              echo "::error::Tag $tag already points to a different commit."
+              exit 1
+            fi
+          fi
+
+          gh release create "$tag" \
+            --target "$GITHUB_SHA" \
+            --title "Academic Beamer Slides $tag" \
+            --notes-file release-notes.md
