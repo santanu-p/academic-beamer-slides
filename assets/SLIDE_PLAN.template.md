@@ -14,11 +14,11 @@ Palette: <name + hexes> · Fonts: <families> · Engine: xelatex · Aspect: 16:9
 
 | # | Assertion title | One idea | Type (text/eq/plot/table/tikz) | Source IDs | Seconds | Figure/table/box plan |
 |---|---|---|---|---|---|---|
-| 1 | (title slide) | - | title | - | 15 | dark title, Accent rule |
+| 1 | (title slide) | - | title | - | 15 | white title, Primary/Accent bands |
 | 2 | <assertion> | <one idea> | text+box | S01 | 60 | Question box right column |
 | 3 | <assertion> | <one idea> | tikz | S02 | 75 | workflow, 4 nodes |
 
-**Total time check:** <sum> seconds vs slot <minutes> min (leave ~20% for questions/transitions).
+**Total time check:** <sum> seconds vs slot <minutes> min (stay <= 105%, target within ±10%; leave Q&A time after).
 
 ## Coverage check
 - Desired topics with no slide: <none / list>

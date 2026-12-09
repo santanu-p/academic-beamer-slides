@@ -27,6 +27,8 @@ Write these decisions down (in SLIDE_PLAN.md or a .tex comment) BEFORE content:
 Shell skeleton:
 
 ```latex
+% Put S-column tables in a separate \input file or mark the frame [fragile]
+% so Beamer's frame scanner does not choke on [table-format=...] brackets.
 % Purpose: ... | Highlight: row 3 | Source: S04
 \begin{tabular}{@{}l S[table-format=2.1] S[table-format=1.2] l@{}}
 \toprule

@@ -1,15 +1,27 @@
 % pgfplots style for academic Beamer decks — \input after palette is defined.
-% See references/03-plots-and-figures.md. Requires Primary/Accent/Alert/Muted/Ink.
+% See references/03-plots-and-figures.md and references/06-design-system-colors-fonts.md.
+% Requires Primary/Alert/Muted/Ink. Use acadplot box when followed by a resultbox
+% so axis height stays <= 0.38\textheight (overflow guard).
 \pgfplotsset{
   acadplot/.style={
-    width=0.92\textwidth, height=0.62\textheight,
+    width=0.84\textwidth, height=0.52\textheight,
+    scale only axis,
     axis lines=left,
     xlabel style={font=\small}, ylabel style={font=\small},
     tick label style={font=\footnotesize},
     label style={font=\small},
     legend style={draw=none, fill=none, font=\footnotesize},
-    grid=major, major grid style={draw=Muted!35, line width=0.4pt},
-    cycle list={{Primary,mark=*},{Accent,mark=square*},{Alert,mark=triangle*}},
+    ymajorgrids=true, major grid style={draw=Muted!30, line width=0.4pt},
+    cycle list={
+      {Primary,solid,mark=*},
+      {Ink,dashed,mark=square*},
+      {Alert,dotted,mark=triangle*},
+      {Muted,dashdotted,mark=diamond*}
+    },
     every axis plot/.append style={thick},
-  }
+  },
+  acadplot box/.style={
+    acadplot,
+    height=0.36\textheight,
+  },
 }

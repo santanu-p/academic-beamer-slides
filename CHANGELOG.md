@@ -3,6 +3,58 @@
 All notable changes to this skill are documented here. The format follows
 Keep a Changelog; versions are the `metadata.version` in SKILL.md.
 
+## [1.23.0] - 2026-12-09 - single-source, accessibility, cross-platform & CI upgrades
+- **Accessibility & template fixes (`assets/`):**
+  - `eqplate`: changed equation-number chip text from `white` to `Ink` so all
+    four approved palettes pass WCAG AA contrast, and automatically handles
+    both `[<eqnum>][<options>]` and single `[<key=value>]` `tcolorbox` options.
+  - Enabled safe `Fira Sans` auto-detection (`iftex` + `\IfFontExistsTF`),
+    added `\hypersetup` PDF metadata, explicit `etoolbox`, clamped footline
+    progress-bar width on pass 1, and refined `\HL` padding.
+  - Updated `assets/plot-style/matplotlib_beamer.py` from the retired
+    navy/gold/cream hexes to all four v1.8 white-background palettes
+    (`royal`, `plum`, `forest`, `coral`) with colour+linestyle encoding and
+    y-only grid; added `acadplot box` (`0.36\textheight`) to
+    `assets/plot-style/pgfplots_style.tex` and replaced low-contrast `Accent`
+    from the line cycle list.
+  - Cleaned stale pre-v1.8 references in `SLIDE_PLAN.template.md` and
+    `handout.tex`/`notes.tex` comments.
+- **Single-source scaffolding & script reliability (`scripts/`):**
+  - `init_deck.py`: writes `slides.tex` as the single source of truth wrapped
+    by `main.tex`, `notes.tex`, and `handout.tex`, adds `--palette`,
+    `--engine`, `--paper`, and `--skip-existing`, and scaffolds
+    `figures/pgfplots_style.tex`.
+  - `check_deck.py`: follows `\input`/`\include` from `main.tex` without
+    double-counting wrappers, resolves figures in `sections/*.tex` from
+    project root, strips `%` comments consistently, flags unedited template
+    placeholders so raw scaffolds score `< 90`, detects Windows absolute
+    paths, adds `--plan-only` and `--min-score`, and checks single-digit
+    `S1` IDs and non-entry `@string`/`@comment` BibLaTeX blocks accurately.
+  - `time_deck.py`: follows `slides.tex` + `\input{sections/*.tex}`, parses
+    `[options]` frames and `\dividerframe`, strips comments, supports `--json`
+    and UTF-8.
+  - `build_deck.py`: reads `DECK_CONFIG.yaml` (`engine`, `bibliography.file`),
+    runs `>=2` passes, runs `biber` (for `.bcf`) or `bibtex` (for `.aux`
+    `\bibdata`) and checks their return codes, syncs standalone `main.tex` for
+    `notes`/`handout`, renders `build/pages/` via `pdftoppm`, vendors external
+    live-linked files into source zips, and resolves `.cmd`/`.bat` Windows tools
+    cleanly.
+  - `render_check.py`: adds `argparse`/`--help`, graceful missing-Poppler JSON
+    errors, UTF-8 XML bbox parsing, Windows-safe image handle cleanup, and
+    saved `build/pages/` PNGs alongside `build/contact-sheet.png`.
+  - `qa_receipt.py` & `extract_figures.py`: added `--help`/`--strict`,
+    POSIX relative paths, broader input hashing (excluding `USER_PROFILE.yaml`
+    and output PDFs), separate `deliverables_sha256`, and `render_check` status.
+  - `check_consistency.py`: fixed Windows backslash `EXEMPT` path matching
+    and expanded scans to `clients/`, `assets/plot-style/`, and workflows.
+- **Skill, references, client shims, and CI:**
+  - Updated `SKILL.md` (moved `init_deck.py` to Step 0, `--plan-only` in
+    Step 2, `render_check.py` to Step 9, expanded `allowed-tools` for
+    `python`, `biber`, `bibtex`, Poppler), `references/01,03,04,06,08,10,11,12,18`,
+    `clients/` shims (added `GEMINI.md`), `README.md`, and `CONTRIBUTING.md`.
+  - Added `tests/` unit/integration suite, `.gitattributes`, `.github/workflows/ci.yml`
+    (Ubuntu + Windows), and hardened `.github/workflows/release.yml`.
+
 ## [1.22.0] - 2026-12-07 - iteration-6 fixes
 - Template itemize bullet: math \bullet replaces \textbullet (a TS1
   glyph that falls back to Type 3 bitmap in some TeX installs - found

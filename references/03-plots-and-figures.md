@@ -54,9 +54,10 @@ Required for a research-grade look:
 
 1. Get the data (from the source, the user, or digitise only with permission
    and note it in the index as digitised, approximate).
-2. Plot with `scripts/` style: use the matplotlib snippet in
-   `assets/plot-style/matplotlib_beamer.py` or the pgfplots style in
-   `assets/plot-style/pgfplots_style.tex`.
+2. Plot with the bundled helpers (copied into `figures/` by `init_deck.py`):
+   `assets/plot-style/matplotlib_beamer.py` (`use_beamer_style(palette=...)`)
+   or `assets/plot-style/pgfplots_style.tex` (use `acadplot box` when a
+   `resultbox` takeaway follows on the same slide).
 3. Export PDF, place, compile, inspect at full-slide size, iterate on label
    collisions and whitespace before touching anything else on the slide.
 

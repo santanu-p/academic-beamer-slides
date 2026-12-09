@@ -2,12 +2,12 @@
 name: academic-beamer-slides
 description: Use this skill when a user wants slides or a talk for research or academic work - a conference or seminar presentation, thesis/dissertation defence, journal club, lecture or teaching session, lab/group meeting, grant or progress review, or presenting a paper, findings, or data to professors, researchers, students, or a general audience - even if they never say "Beamer" or "LaTeX", or just say "slides", "deck", "talk", or "presentation" about their research. Also use it to improve, redesign, or extend an existing academic deck. Do not use it for corporate/sales pitch decks, marketing or awareness presentations, school projects, social slideshows, academic posters, or writing papers/documents in LaTeX.
 license: MIT
-compatibility: Requires a LaTeX toolchain (pdflatex/xelatex/lualatex, ideally TeX Live) and Python 3.10+ for bundled scripts. Works in Claude Code, Codex, Copilot/VS Code, Gemini CLI and other Agent Skills clients.
+compatibility: Requires a LaTeX toolchain (pdflatex/xelatex/lualatex, ideally TeX Live) and Python 3.10+ for bundled scripts. Works in Claude Code, Codex, Copilot/VS Code, Gemini CLI, Antigravity, and other Agent Skills clients.
 metadata:
-  version: "1.22.0"
+  version: "1.23.0"
   domain: academic-presentation
   output: latex-beamer
-allowed-tools: Bash(pdflatex:*) Bash(xelatex:*) Bash(lualatex:*) Bash(python3:*) Read Write Edit
+allowed-tools: Bash(pdflatex:*) Bash(xelatex:*) Bash(lualatex:*) Bash(biber:*) Bash(bibtex:*) Bash(pdftoppm:*) Bash(pdffonts:*) Bash(pdftotext:*) Bash(pdfimages:*) Bash(pdfinfo:*) Bash(python:*) Bash(python3:*) Read Write Edit
 ---
 
 # Academic Beamer Slides
@@ -38,7 +38,7 @@ never does.
 | Feedback on an existing deck, no edits | **review** | Read-only: run the five QA passes (references/08) on the rendered PDF, report findings + `check_deck.py` score; change nothing |
 | "Attack my talk" / defence prep | **devils-advocate** | Hostile-question pass: generate the hardest questions per slide and build/refresh the question appendix (references/17) |
 | A paper turned into slides | **paper-to-deck** | references/16 pipeline, then create |
-| Small fixes to a deck this skill built | **revise** | Edit, recompile, re-run check_deck + the contact-sheet check on changed pages only |
+| Small fixes to a deck this skill built | **revise** | Edit `slides.tex` / `sections/*.tex`, recompile with `build_deck.py`, re-run `check_deck.py` + `render_check.py` on changed pages |
 
 ## Workflow - follow in order, do not skip to writing .tex
 
@@ -54,6 +54,12 @@ decks load their profile and confirm only changes. Never reuse another
 user's profile, logo, or exemplar. Resolution order: this deck's explicit
 instructions > `DECK_CONFIG.yaml` > user profile > field defaults > skill
 defaults.
+
+Scaffold the deck directory right at triage (use `python` on Windows if `python3` resolves to the Store stub; add `--skip-existing` if planning files already exist):
+
+```bash
+python scripts/init_deck.py --title "<Title>" --audience expert --minutes 15 --palette royal --out ./my-deck
+```
 
 Collect / infer, and record ALL of it in `DECK_CONFIG.yaml` (from
 `assets/DECK_CONFIG.template.yaml`) - the config is obeyed for the whole
@@ -106,7 +112,7 @@ Write `SLIDE_PLAN.md` from `assets/SLIDE_PLAN.template.md` before any LaTeX:
 - For each slide: number, assertion title, one idea, content type
   (text/equation/plot/table/TikZ/photo), source ids from the index, time.
 - **Plan-validate-execute:** before building, validate the plan against the
-  index (the source of truth): run `python3 scripts/check_deck.py ./my-deck`
+  index (the source of truth): run `python scripts/check_deck.py ./my-deck --plan-only`
   - it cross-checks every source ID cited in SLIDE_PLAN.md against
   CONTENT_INDEX.md and flags unknown IDs. Fix the plan and re-validate
   until it passes; only then write LaTeX. List uncovered topics explicitly.
@@ -163,14 +169,10 @@ reasons, and record why in the config):
   slides fill 65-85% of the frame; hero figures are >=0.9\textwidth wide;
   a visual beat (divider, stat slide, hero figure, diagram) lands at least
   every 4 content slides. "Clean but sparse" failed human review in
-  benchmark iteration-1 - design to the density targets, then verify on a
-  rendered contact sheet in Step 9. **Run `scripts/render_check.py
-  <project>` on the compiled PDF before the visual pass** (v1.20): it
-  fails on Type 3 fonts, flags text sitting in the footline zone
-  (probable silent clipping) and near-empty pages, and writes the
-  contact sheet. A clean lint score from `check_deck.py` never
-  substitutes for it - v1.18's example scored 96 with three clipped
-  pages, which this gate catches.
+  benchmark iteration-1 - design to the density targets, then verify in Step 9
+  with `scripts/render_check.py` and a rendered contact sheet. A clean lint
+  score from `check_deck.py` never substitutes for inspecting the render -
+  v1.18's example scored 96 with three clipped pages.
 
 ### Step 5 - Build figures (plots) as first-class citizens
 
@@ -194,39 +196,39 @@ meaning and the diagram must pass the science/logic check in that file.
 
 ### Step 8 - Write the deck
 
-- Use the template in `assets/beamer-template/`. Keep `main.tex` lean;
-  split long decks into `sections/*.tex` with `\input`.
+- Edit `slides.tex` (scaffolded by `init_deck.py` in Step 0); keep
+  `main.tex`, `notes.tex`, and `handout.tex` as thin wrappers that
+  `\input{slides}` so all deliverables stay in sync, and split long decks
+  into `sections/*.tex` via `\input`.
+- Use `figures/matplotlib_beamer.py` (`use_beamer_style()`) and
+  `figures/pgfplots_style.tex` (`acadplot` / `acadplot box`) so plots
+  automatically follow the configured palette and height budget.
 - Assertion titles, ragged-right, short phrases over sentences, speaker
   notes with `\note{}` for every slide (what to say, transition, timing,
   likely question) unless the user opted out.
 - Citations on the slide where the claim appears (short form) + full
-  references slide; use BibLaTeX if a `.bib` exists.
+  references slide; uncomment BibLaTeX in `slides.tex` when `refs.bib` has entries.
 - Backup slides after `\appendix` - derivations, extra plots, robustness,
   definitions the audience may challenge you on.
-
-Scaffold a project with:
-
-```bash
-python3 scripts/init_deck.py --title "<Title>" --audience expert --minutes 15 --out ./my-deck
-```
 
 ### Step 9 - Compile, inspect, revise
 
 ```bash
-python3 scripts/check_deck.py ./my-deck   # static checks: structure, TODOs, figures, themes
-python3 scripts/build_deck.py ./my-deck --variants pdf,notes,handout
-# build_deck.py compiles (biber when needed), reports pages/warnings per
-# variant, and always zips a clean source bundle. Deliver per references/12:
-# presentation PDF + source ALWAYS; notes/handout per DECK_CONFIG.yaml.
+python scripts/check_deck.py ./my-deck --min-score 90   # static checks + plan cross-check
+python scripts/time_deck.py ./my-deck                   # rehearsal timing budget
+python scripts/build_deck.py ./my-deck --variants pdf,notes,handout
+# build_deck.py reads DECK_CONFIG.yaml, runs 2+ passes (and biber when needed),
+# renders QA pages to build/pages/, and zips a clean source bundle.
+python scripts/render_check.py ./my-deck                # Type 3 gate, footline collisions, ink %, contact sheet
 ```
 
 **Validation loop - repeat until clean, do not ship on a failed pass:**
-1. Run check_deck.py + build_deck.py.
-2. Render pages to images and LOOK at every slide: overflow, alignment,
-   plot legibility at 50% zoom, box text fitting, TikZ arrows, contrast.
-   Build a contact sheet of thumbnails and check density: any content page
-   that looks mostly empty (<60% filled) gets reworked per reference 06 -
-   enlarge the figure, add a stat beat, or rebalance the layout.
+1. Run `check_deck.py --min-score 90`, `time_deck.py`, `build_deck.py`, and `render_check.py`.
+2. Inspect every rendered slide in `build/pages/` and `build/contact-sheet.png`:
+   overflow, alignment, plot legibility at 50% zoom, box text fitting, TikZ
+   arrows, contrast. Any content page that looks mostly empty (<60% filled)
+   gets reworked per reference 06 - enlarge the figure, add a stat beat, or
+   rebalance the layout.
 3. Run the five passes in `references/08-quality-checklist-and-evals.md`.
 4. **Slop pass (v1.9):** read every slide's text aloud and apply the
    anti-slop rules in `references/02` - stat labels are noun phrases,
@@ -235,11 +237,11 @@ python3 scripts/build_deck.py ./my-deck --variants pdf,notes,handout
    title syntax varies. A deck can pass every structural check and still
    read as generated; this pass is what catches it.
 5. Any failure -> fix -> go to 1. Bump the plan version if structure changed.
-6. **Ship threshold (v1.17):** `check_deck.py` reports a 0-100 score
-   (100 minus 15 per error, 4 per warning). Deliver only at >= 90; the
-   score summarises the warnings, it never replaces reading them. For
-   delivered decks, `scripts/qa_receipt.py` writes QA_RECEIPT.json
-   binding the score to the exact source/PDF hashes.
+6. **Ship threshold (v1.17+):** `check_deck.py` reports a 0-100 lint score
+   (100 minus 15 per error, 4 per warning). Deliver only at >= 90 AND a clean
+   `render_check.py` pass. For delivered decks, run
+   `python scripts/qa_receipt.py ./my-deck --strict` to write `QA_RECEIPT.json`
+   binding the score, render status, and full SHA-256 hashes of inputs and deliverables.
 
 Report: page count, compile status, warnings remaining (or explicitly
 waived), and where the PDF + .tex are.
@@ -296,7 +298,7 @@ failure could recur. Follow the eval loop in reference 08.
   slide. Beamer clips overflow silently; only the render proves fit.
 - Density gains can overshoot into overflow (benchmark iteration-2, run 2:
   two box-heavy slides clipped into the footline). On any slide that carries
-  a plot AND a takeaway box, budget first: axis height <= 0.38\\textheight,
+  a plot AND a takeaway box, budget first: axis height <= 0.38\textheight (`acadplot box`),
   takeaway box <= 2 lines, and check the rendered page for footline
   collision. If the box does not fit, shorten the box - never shrink the
   figure below the hero minimum and never let text touch the footline.
