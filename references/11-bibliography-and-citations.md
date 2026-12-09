@@ -33,7 +33,7 @@ If the venue gives a style, the venue wins. If the user has a house `.bst`/
 5. Your own prior work is cited like anyone else's. Preprints are labelled
    "preprint, arXiv:..." - never dressed as peer-reviewed.
 
-## Setup (template provides the numeric default)
+## Setup (uncomment in slides.tex/main.tex when citing from refs.bib)
 
 ```latex
 \usepackage[backend=biber,style=numeric,sorting=none,maxbibnames=6,giveninits=true]{biblatex}
@@ -44,12 +44,12 @@ If the venue gives a style, the venue wins. If the user has a house `.bst`/
   \footnotesize\printbibliography[heading=none]
 \end{frame}
 ```
-Compile sequence: xelatex -> biber -> xelatex -> xelatex (build_deck.py does it).
+Compile sequence: `xelatex -> biber -> xelatex -> xelatex` (`build_deck.py` runs `biber` when `.bcf` exists, or `bibtex` automatically when `.aux` emits `\bibdata{...}` without `.bcf`, e.g., `natbib` or `backend=bibtex` where `biber` cannot run).
 
 ## .bib hygiene
 - One entry per indexed source; citekey = FirstAuthorYearWord (Smith2024Tc).
 - Fill DOI, journal/booktitle, year, pages - an entry with missing fields is
-  a planning bug; check_deck.py warns on entries lacking year/journal.
+  a planning bug; `check_deck.py` warns on entries missing `year` and cross-checks `\cite` keys both ways.
 - Journal abbreviations consistent within the deck (all abbreviated or all
   full, per the style table above) - never mixed.
 - Start from `assets/sample-refs.bib`.

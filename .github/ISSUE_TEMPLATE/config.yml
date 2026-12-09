@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions, ideas & slide showcases
+    url: https://github.com/santanu-p/academic-beamer-slides/discussions
+    about: Ask usage questions or share rendered Beamer decks in GitHub Discussions.

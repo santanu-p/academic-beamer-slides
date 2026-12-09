@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest a new Beamer layout pattern, deck check, or skill improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Target area
+      options:
+        - Beamer design / slide layouts
+        - Skill workflow / agent guidance
+        - Automated deck checks (scripts/check_deck.py)
+        - Examples / documentation
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Use case or problem
+      description: What academic presentation scenario (conference talk, seminar, defense, lecture) does this help with?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe how you would like this to work.
+    validations:
+      required: true

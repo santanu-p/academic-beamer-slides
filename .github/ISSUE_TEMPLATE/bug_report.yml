@@ -1,0 +1,43 @@
+name: Bug report
+description: Report a LaTeX layout issue, skill instruction bug, or check_deck.py error
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Briefly describe the bug and what you expected instead.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected area
+      options:
+        - Skill instructions (SKILL.md / prompts)
+        - Beamer template / LaTeX styling
+        - Verification script (scripts/check_deck.py)
+        - Installation (npx skills add)
+        - Documentation
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, TeX distribution/engine, Python version, and coding agent (if applicable).
+      placeholder: "macOS 15, TeX Live 2025 (xelatex), Python 3.12, Claude Code"
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction / error output
+      description: Paste the relevant LaTeX snippet, terminal command, or check_deck.py log.
+      render: shell
+    validations:
+      required: false

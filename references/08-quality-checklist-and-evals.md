@@ -31,7 +31,9 @@ one job. Record failures in SLIDE_PLAN.md and fix before re-checking.
 - [ ] No overfull boxes that distort layout; check the .log, do not guess
 - [ ] All figures resolve (no missing-file boxes), fonts embed, links work
 - [ ] Rendered pages visually inspected, every slide, at full size
-- [ ] `scripts/check_deck.py` passes or its warnings are consciously waived
+- [ ] `scripts/check_deck.py --min-score 90` passes cleanly
+- [ ] `scripts/render_check.py` passes with zero Type 3 fonts and clean footline check
+- [ ] `scripts/time_deck.py` matches talk budget; `scripts/qa_receipt.py --strict` written
 
 ## Pass 5 - Integrity & access (the hostile reviewer, references/18)
 - [ ] Claim-strength audit: every title's verb matches its evidence type

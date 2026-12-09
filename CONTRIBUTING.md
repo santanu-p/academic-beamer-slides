@@ -14,18 +14,25 @@ are the ones that land.
 2. **Fix at the right layer.** Wording rules go in references; reusable
    mechanics go in `scripts/` or the template; one-line lessons go in
    SKILL.md's Gotchas. A fix that only patches one deck is not a fix.
-3. **Add or update an eval.** New rules should come with an assertion in
-   `evals/evals.json` or a benchmark case under `evals/benchmark/` so the
-   next regression is caught mechanically.
+3. **Add or update a test.** Script, template, and consistency fixes belong
+   in `tests/` and `scripts/check_consistency.py` (`python -m pytest tests/ -v`).
+   Prompt/deck regression evaluations are maintained alongside the
+   development benchmark harness.
 4. **Verify by rendering.** Compile a scaffold deck
-   (`scripts/init_deck.py`) and any affected benchmark deck; inspect the
-   rendered pages. "It compiles" is not verification.
+   (`scripts/init_deck.py`) and any affected deck; run `check_deck.py` and
+   `render_check.py`, and inspect the rendered pages. "It compiles" is not verification.
 
-## Benchmarks
-The benchmark protocol lives in `evals/benchmark/` (task brief, source
-pack, rubric, cross-client protocol in `CROSS_CLIENT.md`). When you run a
-benchmark, keep the brief identical across configurations and grade from
-the rendered PDFs. Report negative results too - several entries in the
+## Benchmarks & Tests
+Run the repository consistency and script tests locally with:
+
+```bash
+python scripts/check_consistency.py
+python -m pytest tests/ -v
+```
+
+The synthetic benchmark harness lives in the separate development
+repository and grades rendered PDFs against identical briefs across clients
+and model runs. Report negative results too - several entries in the
 changelog began as "the skill did not help here."
 
 ## Style

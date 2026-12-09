@@ -18,7 +18,7 @@ Designed for researchers, PhD students, faculty, and educators preparing **confe
 
 ## Installation
 
-The skill is distributed as a folder containing [`SKILL.md`](SKILL.md), supporting references, templates, and scripts. It is designed for Claude Code, Codex, Gemini CLI, and other Agent Skills-compatible clients. Client-specific shims are also provided for GitHub Copilot, Cursor, and AGENTS.md-based workflows.
+The skill is distributed as a folder containing [`SKILL.md`](SKILL.md), supporting references, templates, and scripts. It is designed for Claude Code, Codex, Gemini CLI, Antigravity, and other Agent Skills-compatible clients. Client-specific shims are also provided for GitHub Copilot, Cursor, `AGENTS.md`, and `GEMINI.md` workflows.
 
 ### Quick install
 
@@ -36,20 +36,21 @@ Select your preferred agent when prompted. For the installation options below, p
 | --- | --- | --- |
 | Claude Code | `npx skills add santanu-p/academic-beamer-slides --agent claude-code` | `npx skills add santanu-p/academic-beamer-slides --agent claude-code --global` |
 | Codex | `npx skills add santanu-p/academic-beamer-slides --agent codex` | `npx skills add santanu-p/academic-beamer-slides --agent codex --global` |
+| Gemini CLI / Antigravity | `.agents/skills/academic-beamer-slides/` | `~/.gemini/config/skills/` or `~/.agents/skills/` |
 | All supported agents | `npx skills add santanu-p/academic-beamer-slides --all` | `npx skills add santanu-p/academic-beamer-slides --all --global` |
 
 A project-only installation is available within one repository; a global installation can be used across projects. The [skills CLI](https://github.com/vercel-labs/skills) normally uses symlinks. Add `--copy` if you prefer independent copies or symlinks are unavailable. Use `--agent` to select a particular supported client rather than installing everywhere.
 
 ### Manual installation from a release
 
-1. Open [GitHub Releases](https://github.com/santanu-p/academic-beamer-slides/releases) and download **Source code (zip)** for your chosen published version. If no release is available yet, use the repository's **Code → Download ZIP** option instead.
+1. Open [GitHub Releases](https://github.com/santanu-p/academic-beamer-slides/releases) and download **`academic-beamer-slides-vX.Y.Z.zip`** (or **Source code (zip)**) for your chosen published version. If no release is available yet, use the repository's **Code → Download ZIP** option instead.
 2. Extract the archive and rename the extracted directory to `academic-beamer-slides`.
 3. Move the entire directory to the appropriate skills location:
 
    | Agent | Project-only | Global |
    | --- | --- | --- |
    | Claude Code | `.claude/skills/academic-beamer-slides/` | `~/.claude/skills/academic-beamer-slides/` |
-   | Codex | `.agents/skills/academic-beamer-slides/` | `~/.agents/skills/academic-beamer-slides/` |
+   | Codex / Gemini CLI / Antigravity | `.agents/skills/academic-beamer-slides/` | `~/.agents/skills/academic-beamer-slides/` |
 
 4. Confirm that `SKILL.md` is directly inside `academic-beamer-slides/`, alongside its supporting files. Reload your agent if it does not discover the skill.
 
@@ -157,16 +158,16 @@ The template uses Fira Sans when available and provides a fallback; Fira Sans is
 
 ```bash
 sudo apt update
-sudo apt install texlive-latex-recommended texlive-latex-extra \
-    texlive-pictures texlive-science texlive-fonts-recommended \
-    lmodern poppler-utils python3 python3-venv
+sudo apt install texlive-xetex texlive-latex-recommended texlive-latex-extra \
+    texlive-bibtex-extra biber texlive-pictures texlive-science \
+    texlive-fonts-recommended lmodern poppler-utils python3 python3-venv
 
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install Pillow
 ```
 
-On macOS or Windows, install a TeX distribution, Python, Pillow, and Poppler using the appropriate installer or package manager. Make sure their command-line executables are available to your agent.
+On macOS or Windows, install a TeX distribution, Python, Pillow, and Poppler using the appropriate installer or package manager. Make sure their command-line executables are available to your agent. (On Windows, invoke `python` rather than `python3` if `python3` opens the Microsoft Store alias.)
 
 ## Quick start (without an agent)
 
@@ -178,30 +179,37 @@ cd academic-beamer-slides
 ```
 
 ```bash
-# 1. Scaffold a deck project
-python3 scripts/init_deck.py --title "My Talk" --audience expert \
-    --minutes 12 --out ./my-talk
+# 1. Scaffold a deck project (single source in slides.tex + wrapper main/notes/handout.tex)
+python scripts/init_deck.py --title "My Talk" --audience expert \
+    --minutes 12 --palette royal --out ./my-talk
 
-# 2. Run static QA (repeat after editing the deck)
-python3 scripts/check_deck.py ./my-talk
+# 2. Validate SLIDE_PLAN.md against CONTENT_INDEX.md before writing LaTeX
+python scripts/check_deck.py ./my-talk --plan-only
 
-# 3. Compile deliverable variants and a clean source bundle
-python3 scripts/build_deck.py ./my-talk
+# 3. Edit slides.tex / sections/*.tex, then run static QA
+python scripts/check_deck.py ./my-talk --min-score 90
 
-# 4. Review rehearsal timings from speaker-note time markers
-python3 scripts/time_deck.py ./my-talk
+# 4. Compile deliverable variants, QA page images, and clean source bundle
+python scripts/build_deck.py ./my-talk --variants pdf,notes,handout
+
+# 5. Run rendered-PDF gate (Type 3 check, footline collision, ink coverage, contact sheet)
+python scripts/render_check.py ./my-talk
+
+# 6. Review rehearsal timings and bind QA receipt
+python scripts/time_deck.py ./my-talk
+python scripts/qa_receipt.py ./my-talk --strict
 ```
 
 For a paper-based talk, use the figure extraction tool after scaffolding, with the path to your source PDF:
 
 ```bash
-python3 scripts/extract_figures.py paper.pdf ./my-talk
+python scripts/extract_figures.py paper.pdf ./my-talk
 ```
 
-Inspect the compiled PDF, then run the render checker on the generated presentation. See its command-line help for the supported arguments:
+See `render_check.py` command-line options for customizing DPI or saving pages:
 
 ```bash
-python3 scripts/render_check.py --help
+python scripts/render_check.py --help
 ```
 
 Use the checker output to guide revisions, rebuild, and inspect the resulting slides again.
@@ -232,6 +240,8 @@ academic-beamer-slides/
 │   └── *.template.*          # Content, planning and profile templates
 ├── scripts/                  # Scaffolding, extraction, builds and QA
 ├── clients/                  # Client-specific integration shims
+├── tests/                    # Automated script, template and consistency suite
+├── .github/workflows/        # CI checks and automated versioned releases
 ├── CHANGELOG.md              # Version history and audit findings
 ├── CONTRIBUTING.md           # Contribution and evaluation workflow
 └── LICENSE                   # MIT license

@@ -82,11 +82,14 @@ content slide.
 my-deck/
   CONTENT_INDEX.md
   SLIDE_PLAN.md
-  main.tex
-  preamble.tex          (theme, palette, boxes - optional split)
+  DECK_CONFIG.yaml
+  main.tex              (thin \documentclass wrapper -> \input{slides})
+  notes.tex             (notes wrapper -> \input{slides})
+  handout.tex           (handout wrapper -> \input{slides})
+  slides.tex            (single source of truth for preamble + frames)
   sections/*.tex
-  figures/              (vector PDFs first, PNG >=300 DPI fallback)
+  figures/              (vector PDFs first, PNG >=300 DPI fallback, matplotlib_beamer.py, pgfplots_style.tex)
   data/                 (CSV etc. used to re-plot figures)
   refs.bib
-  build/                (compiled PDF, rendered page images for QA)
+  build/                (compiled PDFs, pages/, contact-sheet.png, source zip)
 ```

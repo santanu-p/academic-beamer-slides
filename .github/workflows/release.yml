@@ -24,6 +24,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies and verify corpus + tests
+        run: |
+          python -m pip install --upgrade pip pillow matplotlib pyyaml pytest
+          python scripts/check_consistency.py
+          python -m pytest tests/ -v
+
       - name: Validate version and detect version bump
         id: version
         shell: bash
@@ -32,52 +43,50 @@ jobs:
         run: |
           set -euo pipefail
 
-          current_version="$(sed -n 's/^  version: "\(.*\)"$/\1/p' SKILL.md)"
-          changelog_version="$(sed -n 's/^## \[\([^]]*\)\].*/\1/p' CHANGELOG.md | head -n 1)"
-
-          if [[ ! "$current_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::SKILL.md must contain a numeric MAJOR.MINOR.PATCH version."
-            exit 1
-          fi
-
-          if [[ "$current_version" != "$changelog_version" ]]; then
-            echo "::error::SKILL.md version ($current_version) must match the newest CHANGELOG.md entry ($changelog_version)."
-            exit 1
-          fi
-
-          if [[ "$BEFORE" =~ ^0+$ ]]; then
-            echo "release=false" >> "$GITHUB_OUTPUT"
-            echo "No previous main-branch commit to compare; skipping release."
-            exit 0
-          fi
-
-          previous_version="$(git show "$BEFORE:SKILL.md" | sed -n 's/^  version: "\(.*\)"$/\1/p')"
-          if [[ ! "$previous_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Could not read the previous version from SKILL.md at $BEFORE."
-            exit 1
-          fi
-
-          if [[ "$current_version" == "$previous_version" ]]; then
-            echo "release=false" >> "$GITHUB_OUTPUT"
-            echo "Version unchanged; skipping release."
-            exit 0
-          fi
-
-          python3 - "$previous_version" "$current_version" <<'PY'
+          read -r current_version release_flag < <(python3 - "$BEFORE" <<'PY'
+          import re
+          import subprocess
           import sys
+          from pathlib import Path
 
-          previous = tuple(map(int, sys.argv[1].split(".")))
-          current = tuple(map(int, sys.argv[2].split(".")))
-          if current <= previous:
-              raise SystemExit(
-                  f"Version must increase: previous {sys.argv[1]}, current {sys.argv[2]}"
-              )
+          before = sys.argv[1]
+          skill = Path("SKILL.md").read_text(encoding="utf-8")
+          mv = re.search(r'^  version:\s*"([0-9]+\.[0-9]+\.[0-9]+)"\s*$', skill, re.M)
+          if not mv:
+              raise SystemExit("SKILL.md must contain a numeric MAJOR.MINOR.PATCH version.")
+          current = mv.group(1)
+
+          ch = Path("CHANGELOG.md").read_text(encoding="utf-8")
+          mc = re.search(r'^## \[([^\]]+)\]', ch, re.M)
+          if not mc or mc.group(1) != current:
+              found = mc.group(1) if mc else "none"
+              raise SystemExit(f"SKILL.md version ({current}) must match newest CHANGELOG.md entry ({found}).")
+
+          if re.fullmatch(r"0+", before):
+              print(f"{current} false")
+              raise SystemExit(0)
+
+          prev_skill = subprocess.check_output(["git", "show", f"{before}:SKILL.md"], text=True, encoding="utf-8")
+          mp = re.search(r'^  version:\s*"([0-9]+\.[0-9]+\.[0-9]+)"\s*$', prev_skill, re.M)
+          if not mp:
+              raise SystemExit(f"Could not read previous version from SKILL.md at {before}.")
+          previous = mp.group(1)
+
+          if current == previous:
+              print(f"{current} false")
+              raise SystemExit(0)
+
+          if tuple(map(int, current.split("."))) <= tuple(map(int, previous.split("."))):
+              raise SystemExit(f"Version must increase: previous {previous}, current {current}")
+
+          print(f"{current} true")
           PY
+          )
 
           echo "version=$current_version" >> "$GITHUB_OUTPUT"
-          echo "release=true" >> "$GITHUB_OUTPUT"
+          echo "release=$release_flag" >> "$GITHUB_OUTPUT"
 
-      - name: Create GitHub release
+      - name: Package skill bundle and create GitHub release
         if: steps.version.outputs.release == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -100,6 +109,7 @@ jobs:
           python3 - "$VERSION" <<'PY'
           import re
           import sys
+          import zipfile
           from pathlib import Path
 
           version = sys.argv[1]
@@ -111,6 +121,18 @@ jobs:
           if not match or not match.group(1).strip():
               raise SystemExit(f"No release notes found for version {version}")
           Path("release-notes.md").write_text(match.group(1).strip() + "\n", encoding="utf-8")
+
+          archive = Path(f"academic-beamer-slides-v{version}.zip")
+          include_roots = ["SKILL.md", "README.md", "CHANGELOG.md", "LICENSE", "references", "assets", "scripts", "clients"]
+          with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
+              for item in include_roots:
+                  p = Path(item)
+                  if p.is_file():
+                      z.write(p, f"academic-beamer-slides/{p.as_posix()}")
+                  elif p.is_dir():
+                      for f in sorted(p.rglob("*")):
+                          if f.is_file() and "__pycache__" not in f.parts and f.suffix != ".pyc":
+                              z.write(f, f"academic-beamer-slides/{f.as_posix()}")
           PY
 
           if git show-ref --verify --quiet "refs/tags/$tag"; then
@@ -122,6 +144,7 @@ jobs:
           fi
 
           gh release create "$tag" \
+            "academic-beamer-slides-v$VERSION.zip" \
             --target "$GITHUB_SHA" \
             --title "Academic Beamer Slides $tag" \
             --notes-file release-notes.md

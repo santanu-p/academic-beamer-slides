@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: CI (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.12"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install Poppler on Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils
+
+      - name: Install Python test dependencies
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip pillow matplotlib pyyaml pytest
+          if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi
+
+      - name: Syntax check Python scripts
+        shell: bash
+        run: |
+          if [ -d scripts ]; then
+            python -m py_compile scripts/*.py
+          fi
+
+      - name: Smoke-test check_deck.py CLI
+        run: python scripts/check_deck.py --help
+
+      - name: Run corpus consistency check
+        run: python scripts/check_consistency.py
+
+      - name: Run test suite
+        run: python -m pytest tests/ -v
+
+  # Optional: uncomment and set root_file to a sample deck to test Beamer builds
+  # latex-smoke-test:
+  #   name: Compile sample Beamer deck
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Check out repository
+  #       uses: actions/checkout@v6
+  #
+  #     - name: Build sample slides
+  #       uses: xu-cheng/latex-action@v3
+  #       with:
+  #         root_file: assets/beamer-template/main.tex
+  #         latexmk_use_xelatex: true

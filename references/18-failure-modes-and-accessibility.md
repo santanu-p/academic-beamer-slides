@@ -58,7 +58,7 @@ a number does. Vividness is not a source.
 - One symbol, one meaning, deck-wide. List every symbol on first use
   (the symbols rail) and grep the source before delivery: if `I` is
   current on slide 4 and intensity on slide 9, one of them changes.
-- Units in siunitx form everywhere (\si, \num, \numrange); no hand-typed
+- Units in siunitx form everywhere (`\unit`, `\qty`, `\num`, `\numrange` in v3, or `\si` in v2); no hand-typed
   "uJ", no space-free "300K". Decimal separators follow the deck's
   language setting, consistently.
 - Significant figures match the measurement: a value quoted as

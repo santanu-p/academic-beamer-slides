@@ -1,7 +1,7 @@
 # 06 - Design System: Colour, Fonts, Theme
 
 Think like a designer in this step. The first visual impression is formed
-before a word is read - premium, calm, and consistent beats colourful and
+before a word is read - clean, calm, and consistent beats colourful and
 clever. One palette, one hierarchy, whole deck.
 
 ## Rules
@@ -88,8 +88,8 @@ dividers) - the pre-v1.8 dark full-bleed title/divider style is retired.
 
 ## Layout pattern library & density targets (v1.6)
 
-Benchmark iteration-1's human review verdict was "clean, but sparse - good
-academic, not premium". The fix is not more decoration; it is disciplined
+Benchmark iteration-1's human review verdict was "clean, but sparse - tidy
+default, not designed". The fix is not more decoration; it is disciplined
 density and rhythm. Rules:
 
 **Density targets (content area of the frame):**
@@ -126,7 +126,7 @@ row is a design smell; three is a defect.
   Muted teaser. One per section, never two in a row.
 - **E. Split compare:** two columns with a thin Accent vertical rule between;
   each side gets a mini-heading in Primary. For before/after, ours/theirs.
-- **F. Equation spotlight:** eqbox centred at ~0.8\textwidth, gloss inside,
+- **F. Equation spotlight:** `eqplate` (or `eqbox`) centred at ~0.8\textwidth, gloss inside,
   implications as 2-3 bullets below - and nothing else on the slide.
 
 **Progress:** the template footline carries an Accent progress bar whose
@@ -161,7 +161,7 @@ page is the only proof.
 
 **Overflow guard (v1.7):** density targets and overflow are two sides of one
 budget. On a slide with a plot + takeaway box, set the axis height first
-(<= 0.38\\textheight when a takeaway box follows) and keep the takeaway to
+(<= 0.38\textheight when a takeaway box follows; `acadplot box` in pgfplots_style.tex) and keep the takeaway to
 <= 2 lines. Then look at the rendered page: any box text touching or
 crossing the footline is a failed slide, however good the layout looked in
 source. Shorten the box, never shrink the figure below its minimum.

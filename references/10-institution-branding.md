@@ -27,7 +27,7 @@ Ask / collect once, store, reuse for every deck for that institution:
 
 ## Applying branding without breaking the design
 1. Sample the institution's main colour as `Primary`. Complete the palette
-   by analogy to the closest Top-5 set in reference 06 (derive Accent/Muted/
+   by analogy to the closest of the four approved palettes in reference 06 (derive Accent/Muted/
    BoxFill that harmonise; keep Ink/Paper for readability). Show the user
    the derived palette once, in the slide plan.
 2. Logo placement: title slide (top corner or bottom band, generous clear
