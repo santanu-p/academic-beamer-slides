@@ -27,6 +27,10 @@ def run_py(script: Path, *args: str, env: dict[str, str] | None = None, cwd: Pat
     )
 
 
+def _posix_shim_text(py_exe: str, script: Path) -> str:
+    return f'#!/bin/sh\nexec "{py_exe}" "{script}" "$@"\n'
+
+
 def make_cli_shim(bin_dir: Path, name: str, py_body: str) -> None:
     """Create a cross-platform CLI executable shim in bin_dir."""
     script = bin_dir / f"{name}_shim.py"
@@ -36,7 +40,7 @@ def make_cli_shim(bin_dir: Path, name: str, py_body: str) -> None:
         bat.write_text(f'@echo off\r\n"{sys.executable}" "{script}" %*\r\n', encoding="utf-8")
     else:
         sh = bin_dir / name
-        sh.write_text(f'#!/usr/bin/env sh\nexec "{sys.executable}" "{script}" "$@"\n', encoding="utf-8")
+        sh.write_text(_posix_shim_text(sys.executable, script), encoding="utf-8", newline="\n")
         sh.chmod(0o755)
 
 
@@ -612,3 +616,10 @@ Path(tex.stem + ".log").write_text("Output written\\n", encoding="utf-8")
     receipt = json.loads((deck / "QA_RECEIPT.json").read_text(encoding="utf-8"))
     assert "figures/main.pdf" in receipt["inputs_sha256"]
     assert "main.pdf" not in receipt["inputs_sha256"]
+
+    # 6. POSIX CLI shims must use #!/bin/sh rather than /usr/bin/env sh so isolated PATH tests execute cleanly
+    shim_text = _posix_shim_text("/usr/bin/python3", Path("/tmp/fake_shim.py"))
+    assert shim_text.startswith("#!/bin/sh\n")
+    assert "#!/usr/bin/env" not in shim_text
+    if sys.platform != "win32":
+        assert (bin_dir / "xelatex").read_text(encoding="utf-8").startswith("#!/bin/sh\n")
